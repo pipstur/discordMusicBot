@@ -19,8 +19,8 @@ module.exports = {
     if (Number(args[0]) > 100 || Number(args[0]) < 0)
       return message.reply(i18n.__("volume.errorNotValid")).catch(console.error);
 
-    queue.volume = args[0];
-    queue.connection.dispatcher.setVolumeLogarithmic(args[0] / 100);
+    queue.volume = Number(args[0]);
+    if (queue.resource) queue.resource.volume.setVolumeLogarithmic(queue.volume / 100);
     return queue.textChannel.send(i18n.__mf("volume.result", { arg: args[0] })).catch(console.error);
   }
 };;

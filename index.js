@@ -12,16 +12,22 @@ app.get('/', (req, res) => res.send('Botina radi'))
 //app.listen(port, () =>console.log("Botina slusa na portu: ${port}"));
 
 
-const { Client, Collection } = require("discord.js");
+const { Client, Collection, GatewayIntentBits, ActivityType } = require("discord.js");
 const { readdirSync } = require("fs");
 const { join } = require("path");
 const { TOKEN, PREFIX, LOCALE } = require("./util/Util");
 const path = require("path");
 const i18n = require("i18n");
 
-const client = new Client({ 
-  disableMentions: "everyone",
-  restTimeOffset: 0
+const client = new Client({
+  allowedMentions: { parse: ["users", "roles"] },
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildMessageReactions,
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.MessageContent // privilegovan, ukljuci u Developer Portalu
+  ]
 });
 
 client.login(TOKEN);
@@ -57,9 +63,9 @@ i18n.configure({
 });
 
 // Event lisener
-client.on("ready", () => {
+client.once("clientReady", () => {
   console.log(`${client.user.username} radi!!`);
-  client.user.setActivity(`${PREFIX}help`, { type: "LISTENING" });
+  client.user.setActivity(`${PREFIX}help`, { type: ActivityType.Listening });
 });
 client.on("warn", (info) => console.log(info));
 client.on("error", console.error);
@@ -71,7 +77,7 @@ for (const file of commandFiles) {
   client.commands.set(command.name, command);
 }
 
-client.on("message", async (message) => {
+client.on("messageCreate", async (message) => {
   if (message.author.bot) return;
   if (!message.guild) return;
 
@@ -112,7 +118,7 @@ client.on("message", async (message) => {
   setTimeout(() => timestamps.delete(message.author.id), cooldownAmount);
 
   try {
-    command.execute(message, args);
+    await command.execute(message, args);
   } catch (error) {
     console.error(error);
     message.reply(i18n.__("common.errorCommend")).catch(console.error);

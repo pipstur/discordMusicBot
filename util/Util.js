@@ -1,13 +1,7 @@
-exports.canModifyQueue = (member) => {
-  const { channelID } = member.voice;
-  const botChannel = member.guild.voice.channelID;
-
-  if (channelID !== botChannel) {
-    return;
-  }
-
-  return true;
-};
+// Ucitaj .env ako postoji (Node 20.12+), inace se koriste obicne env promenljive
+try {
+  process.loadEnvFile(require("path").join(__dirname, "..", ".env"));
+} catch (error) {}
 
 let config;
 
@@ -17,12 +11,18 @@ try {
   config = null;
 }
 
-exports.TOKEN = config ? config.TOKEN : process.env.TOKEN;
-exports.PREFIX = config ? config.PREFIX : process.env.PREFIX;
-exports.YOUTUBE_API_KEY = config ? config.YOUTUBE_API_KEY : process.env.YOUTUBE_API_KEY;
-exports.SOUNDCLOUD_CLIENT_ID = config ? config.SOUNDCLOUD_CLIENT_ID : process.env.SOUNDCLOUD_CLIENT_ID;
-exports.MAX_PLAYLIST_SIZE = config ? config.MAX_PLAYLIST_SIZE : process.env.MAX_PLAYLIST_SIZE;
-exports.PRUNING = config ? config.PRUNING : process.env.PRUNING;
-exports.STAY_TIME = config ? config.STAY_TIME : process.env.STAY_TIME;
-exports.DEFAULT_VOLUME = config ? config.DEFAULT_VOLUME: process.env.DEFAULT_VOLUME;
-exports.LOCALE = config ? config.LOCALE : process.env.LOCALE;
+const get = (key) => (config ? config[key] : process.env[key]);
+
+exports.canModifyQueue = (member) => {
+  const botChannel = member.guild.members.me.voice.channelId;
+  if (member.voice.channelId !== botChannel) return;
+  return true;
+};
+
+exports.TOKEN = get("TOKEN");
+exports.PREFIX = get("PREFIX") || "!";
+exports.MAX_PLAYLIST_SIZE = get("MAX_PLAYLIST_SIZE");
+exports.PRUNING = get("PRUNING");
+exports.STAY_TIME = Number(get("STAY_TIME")) || 30;
+exports.DEFAULT_VOLUME = get("DEFAULT_VOLUME");
+exports.LOCALE = get("LOCALE") || "en";

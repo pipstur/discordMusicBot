@@ -1,5 +1,4 @@
-const { MessageEmbed } = require("discord.js");
-const { support_server } = require("../config.json");
+const { EmbedBuilder } = require("discord.js");
 const { LOCALE } = require("../util/Util");
 const i18n = require("i18n");
 
@@ -10,26 +9,29 @@ module.exports = {
   aliases: ["h"],
   description: i18n.__("help.description"),
   execute(message) {
-    let commands = message.client.commands.array();
+    let commands = [...message.client.commands.values()];
 
-    let helpEmbed = new MessageEmbed()
-      .setAuthor(`${message.client.user.username}`, `${message.client.user.displayAvatarURL({ format: "png" })}`)
+    let helpEmbed = new EmbedBuilder()
+      .setAuthor({
+        name: `${message.client.user.username}`,
+        iconURL: message.client.user.displayAvatarURL({ extension: "png" })
+      })
       .setTitle(i18n.__mf("help.embedTitle", { botname: message.client.user.username }))
-      .setThumbnail(message.client.user.displayAvatarURL({ format: "png" }))
+      .setThumbnail(message.client.user.displayAvatarURL({ extension: "png" }))
       .setDescription(i18n.__("help.embedDescription"))
-      .setColor("RANDOM")
-      .setFooter(`Requested by ${message.author.username}`);
+      .setColor("Random")
+      .setFooter({ text: `Requested by ${message.author.username}` });
 
     commands.forEach((cmd) => {
-      helpEmbed.addField(
-        `\`\`\`${message.client.prefix}${cmd.name}\`\`\``,
-        `${cmd.description} | Aliases: (${cmd.aliases ? `${cmd.aliases}` : ""})`,
-        true
-      );
+      helpEmbed.addFields({
+        name: `\`\`\`${message.client.prefix}${cmd.name}\`\`\``,
+        value: `${cmd.description} | Aliases: (${cmd.aliases ? `${cmd.aliases}` : ""})`,
+        inline: true
+      });
     });
 
     helpEmbed.setTimestamp();
 
-    return message.channel.send(helpEmbed).catch(console.error);
+    return message.channel.send({ embeds: [helpEmbed] }).catch(console.error);
   }
 };
