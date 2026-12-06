@@ -53,7 +53,7 @@
   },
   "playlist": {
     "description": "Play a playlist from youtube",
-    "usagesReply": "Usage: {prefix}playlist <YouTube Playlist URL | Playlist Name>",
+    "usageReply": "Usage: {prefix}playlist <YouTube Playlist URL | Playlist Name>",
     "errorNotChannel": "You need to join a voice channel first!",
     "errorNotInSameChannel": "You must be in the same channel as {user}",
     "missingPermissionConnect": "Cannot connect to voice channel, missing permissions",

@@ -60,7 +60,7 @@
 		"playlistCharLimit": "\nPLEJLISTA JE GIGANTSKA ALOoo lakše malo...",
 		"startedPlaylist": "<@{author}> je započeo plejlistu",
 		"cantJoinChannel": "Ne mogu da se pridružim kanalu jer: {error}",
-		"usageReply": "playlist.usageReply"
+		"usageReply": "Korišćenje: {prefix}playlist <YouTube Playlist URL | Ime playliste>"
 	},
 	"queue": {
 		"description": "Prikaži muziku koja je u redu",
